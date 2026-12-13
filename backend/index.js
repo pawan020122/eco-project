@@ -1,5 +1,5 @@
+import "dotenv/config";
 import express from "express";
-import dotenv from "dotenv";
 import database from "./utils/database.js";
 import userRouter from "./route/UserRoute.js";
 import cookieParser from "cookie-parser";
@@ -14,9 +14,6 @@ import billrouter from "./route/billRoutes.js";
 import storeRouter from "./route/storeRoute.js";
 import communityRouter from "./route/communityRoutes.js";
 
-
-dotenv.config();
-
 const app = express();
 
 /* ✅ CORS FIX */
@@ -24,6 +21,7 @@ app.use(
   cors({
     origin: [
       "http://localhost:5175",
+      "http://localhost:5174",
       "http://localhost:5173",
       "https://ecosense-8.onrender.com",
       "https://timely-pastelito-b3d105.netlify.app",

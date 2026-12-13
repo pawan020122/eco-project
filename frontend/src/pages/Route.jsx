@@ -130,6 +130,7 @@ const Routes = () => {
       setDestinationCoords(res.data.destination);
     } catch (err) {
       console.error(err);
+      toast.error(err.response?.data?.message || "Unable to find routes");
     } finally {
       setLoading(false);
     }

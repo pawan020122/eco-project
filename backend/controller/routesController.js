@@ -54,6 +54,20 @@ export const routeController = async (req, res) => {
     const origin = await geocodeCity(originCity);
     const destination = await geocodeCity(destinationCity);
 
+    if (!origin) {
+      return res.status(400).json({
+        success: false,
+        message: `Could not find coordinates for origin city: ${originCity}`,
+      });
+    }
+
+    if (!destination) {
+      return res.status(400).json({
+        success: false,
+        message: `Could not find coordinates for destination city: ${destinationCity}`,
+      });
+    }
+
     /* 🛣️ OSRM */
     const osrmURL = `https://router.project-osrm.org/route/v1/driving/${origin.lon},${origin.lat};${destination.lon},${destination.lat}?overview=full&geometries=geojson&alternatives=true`;
 
