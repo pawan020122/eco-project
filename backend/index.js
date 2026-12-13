@@ -1,4 +1,10 @@
 import "dotenv/config";
+console.log("Current directory:", process.cwd());
+
+console.log(
+  "OpenCage key exists:",
+  !!process.env.OPENCAGE_API_KEY
+);
 import express from "express";
 import database from "./utils/database.js";
 import userRouter from "./route/UserRoute.js";
