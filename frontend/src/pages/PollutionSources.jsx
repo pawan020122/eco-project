@@ -245,6 +245,7 @@ const PollutionSources = () => {
       setLoading(true);
 
       const validated = await validateCity(cityInput);
+      if (id !== requestRef.current) return;
 
       if (!validated) {
         alert("❌ Invalid city name");
@@ -257,6 +258,11 @@ const PollutionSources = () => {
       const res = await getCityPollution(validated.city);
       if (id !== requestRef.current) return;
       setData(res);
+    } catch (error) {
+      if (id === requestRef.current) {
+        setData(null);
+        alert(error.message || "Failed to load city data");
+      }
     } finally {
       if (id === requestRef.current) setLoading(false);
     }

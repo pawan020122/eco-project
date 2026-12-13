@@ -1,7 +1,88 @@
-import { geocodeCity } from "../utils/geocodeCity.js";
+import { geocodeCity, lookupOpenCage } from "../utils/geocodeCity.js";
 import { detectPollutionSources } from "../utils/detectPollutionSources.js";
 import { calculateSectorContribution } from "../utils/calculateSectorContribution.js";
 import { getAQIByCoords } from "../utils/getAQI.js";
+
+export const validateCityController = async (req, res) => {
+  const input =
+    typeof req.body?.city === "string" ? req.body.city.trim() : "";
+
+  if (input.length < 2) {
+    return res.json({
+      success: true,
+      valid: false,
+      location: null,
+    });
+  }
+
+  try {
+    const result = await lookupOpenCage(input, "in");
+    const components = result?.components;
+
+    if (!components) {
+      return res.json({
+        success: true,
+        valid: false,
+        location: null,
+      });
+    }
+
+    let city =
+      components.city ||
+      components.city_district ||
+      components.town ||
+      components.municipality ||
+      components.village ||
+      components.suburb ||
+      components.state_district ||
+      components.state;
+
+    if (!city) {
+      return res.json({
+        success: true,
+        valid: false,
+        location: null,
+      });
+    }
+
+    city = city
+      .replace(/\b(tahsil|tehsil|district|division|county|taluka)\b/gi, "")
+      .trim();
+
+    const normalizedCity = city.toLowerCase();
+    const normalizedInput = input.toLowerCase();
+
+    if (
+      !normalizedCity.includes(normalizedInput) &&
+      !normalizedInput.includes(normalizedCity)
+    ) {
+      return res.json({
+        success: true,
+        valid: false,
+        location: null,
+      });
+    }
+
+    return res.json({
+      success: true,
+      valid: true,
+      location: {
+        city,
+        lat: result.geometry.lat,
+        lon: result.geometry.lng,
+      },
+    });
+  } catch (error) {
+    console.error(
+      "OpenCage city validation failed:",
+      error.response?.status || error.name
+    );
+    return res.status(502).json({
+      success: false,
+      message: "City validation service is unavailable",
+    });
+  }
+};
 
 export const cityPollutionController = async (req, res) => {
   try {

@@ -1,6 +1,23 @@
 import { Zap, Car, ShoppingBag, Leaf } from "lucide-react";
 
 const ScoreBreakdown = ({ answers }) => {
+  if (!answers) {
+    return (
+      <div
+        className="p-6 rounded-2xl backdrop-blur-xl"
+        style={{
+          background: "rgba(15, 25, 23, 0.7)",
+          border: "1px solid rgba(37, 58, 52, 0.5)",
+        }}
+      >
+        <h3 className="text-xl font-bold text-white mb-3">Score Breakdown</h3>
+        <p className="text-gray-400">
+          Complete the assessment to see your score breakdown.
+        </p>
+      </div>
+    );
+  }
+
   // Calculate category scores from backend answers
   const calculateCategoryScores = () => {
     const maxPerCategory = 225;

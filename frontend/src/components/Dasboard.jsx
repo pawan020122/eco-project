@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,8 @@ import {
 import { Link } from "react-router-dom";
 import ScoreBreakdown from "./ScoreBreakdown";
 import { serverUrl } from "@/main";
+import { AuthContext } from "@/components/context/context";
+import { toast } from "react-toastify";
 
 const getScoreMeta = (score) => {
   if (score >= 701)
@@ -36,16 +39,38 @@ const getScoreMeta = (score) => {
 };
 
 const Dashboard = () => {
+  const { user, setUser } = useContext(AuthContext);
+  const navigate = useNavigate();
   const [assessment, setAssessment] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchLatest = async () => {
       try {
+        const storedUser = JSON.parse(localStorage.getItem("user") || "null");
+        const token =
+          user?.token ||
+          user?.accessToken ||
+          storedUser?.token ||
+          storedUser?.accessToken;
         const res = await fetch(`${serverUrl}/api/v4/eco/latest`, {
           credentials: "include",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
         const data = await res.json();
+        if (res.status === 401) {
+          setUser(null);
+          toast.error("Your session is missing or expired. Please sign in again.");
+          navigate("/login", { replace: true });
+          return;
+        }
+        if (res.status === 404) {
+          setAssessment(null);
+          return;
+        }
+        if (!res.ok) {
+          throw new Error(data.message || "Failed to fetch latest assessment");
+        }
         setAssessment(data.assessment);
       } catch (err) {
         console.error(err);
@@ -54,7 +79,7 @@ const Dashboard = () => {
       }
     };
     fetchLatest();
-  }, []);
+  }, [user, navigate, setUser]);
 
   if (loading) {
     return (
@@ -82,7 +107,7 @@ const Dashboard = () => {
             <h1 className="text-3xl md:text-4xl font-bold text-white">
               Welcome back,{" "}
               <span className="bg-gradient-to-r from-green-400 to-teal-400 bg-clip-text text-transparent">
-                {assessment?.userId?.name || "Eco Warrior"}
+                {assessment?.userId?.name || user?.name || "Eco Warrior"}
               </span>
             </h1>
             <p className="text-gray-400 mt-1">
@@ -112,7 +137,7 @@ const Dashboard = () => {
 
                 <Link to="/questionnaire" className="w-full mt-6">
                   <Button className="w-full bg-gradient-to-r from-green-500 to-teal-500 text-black font-semibold">
-                    Update Score
+                    {assessment ? "Update Score" : "Start Assessment"}
                     <ChevronRight className="w-4 h-4 ml-2" />
                   </Button>
                 </Link>

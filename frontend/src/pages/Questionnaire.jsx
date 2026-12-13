@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import {
@@ -24,6 +24,7 @@ import {
   Home,
 } from "lucide-react";
 import { serverUrl } from "@/main";
+import { AuthContext } from "@/components/context/context";
 
 const questions = [
   {
@@ -116,6 +117,7 @@ const questions = [
 ];
 
 const Questionnaire = () => {
+  const { user, setUser } = useContext(AuthContext);
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState({});
@@ -146,14 +148,32 @@ const Questionnaire = () => {
   const calculateScore = async () => {
     setIsCalculating(true);
     try {
+      const storedUser = JSON.parse(localStorage.getItem("user") || "null");
+      const token =
+        user?.token ||
+        user?.accessToken ||
+        storedUser?.token ||
+        storedUser?.accessToken;
       const res = await fetch(`${serverUrl}/api/v4/eco`, {
         method: "POST",
         credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ answers }),
       });
 
       const data = await res.json();
+      if (res.status === 401) {
+        setUser(null);
+        toast.error("Your session is missing or expired. Please sign in again.");
+        navigate("/login");
+        return;
+      }
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to calculate eco score");
+      }
 
       toast.success(`Eco Score Ready 🌱  Score: ${data.assessment.score}`);
 
@@ -161,7 +181,7 @@ const Questionnaire = () => {
         state: data.assessment,
       });
     } catch (err) {
-      toast.error("Failed to calculate eco score");
+      toast.error(err.message || "Failed to calculate eco score");
     } finally {
       setIsCalculating(false);
     }
