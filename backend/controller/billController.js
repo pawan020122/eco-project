@@ -52,7 +52,7 @@ export const analyzeBill = async (req, res) => {
 
     /* STEP 1: PRODUCT EXTRACTION (GROQ) */
     const extractRes = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile", // ✅ confirmed active
+      model: "openai/gpt-oss-120b", // ✅ confirmed active
       temperature: 0,
       messages: [
         {
