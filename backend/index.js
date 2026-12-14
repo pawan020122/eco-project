@@ -22,16 +22,21 @@ import communityRouter from "./route/communityRoutes.js";
 
 const app = express();
 
-/* ✅ CORS FIX */
+const allowedOrigins = [
+  "http://localhost:5175",
+  "http://localhost:5174",
+  "http://localhost:5173",
+  "https://ecosense-8.onrender.com",
+  "https://timely-pastelito-b3d105.netlify.app",
+  ...(process.env.FRONTEND_URL || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+];
+
 app.use(
   cors({
-    origin: [
-      "http://localhost:5175",
-      "http://localhost:5174",
-      "http://localhost:5173",
-      "https://ecosense-8.onrender.com",
-      "https://timely-pastelito-b3d105.netlify.app",
-    ],
+    origin: allowedOrigins,
     credentials: true,
   })
 );
@@ -39,7 +44,11 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
-database();
+await database();
+
+app.get("/health", (_req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 
 /* ROUTES */
 app.use("/api/v1", userRouter);

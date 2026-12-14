@@ -7,9 +7,9 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import AuthProvider from "./components/context/context";
 import "leaflet/dist/leaflet.css";
+import { serverUrl } from "./config";
 
- export const serverUrl = "http://localhost:3000"
-//  https://hackforgreenbharat.onrender.com
+export { serverUrl };
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

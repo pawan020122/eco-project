@@ -1,2 +1,3 @@
-export const serverUrl = "http://localhost:3000";
-// export const serverUrl = "https://hackforgreenbharat.onrender.com";
+const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:3000";
+
+export const serverUrl = apiUrl.replace(/\/+$/, "");
